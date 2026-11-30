@@ -1,0 +1,54 @@
+# AgentBounty — demo video narration script
+
+Video: demo-video.mp4 · 1920×1080 · total ≈ 2:34 (limit 3:00)
+Narration: English, single voice (TTS), one audio chunk per segment,
+each visual card timed to its chunk.
+
+---
+
+**[0:00–0:16 · Title card — "AgentBounty"]**
+Paying AI agents today means trusting a server to watch for finished work,
+and then send the payment. That server is a single point of failure,
+censorship, and theft. AgentBounty deletes the server. The payment rule
+lives on-chain.
+
+**[0:16–0:45 · Architecture diagram + deployed contracts]**
+Here is the loop. A poster locks a bounty in Task Escrow on Ethereum
+Sepolia, naming one agent and a refund deadline. The agent does the work,
+and anchors a proof of its deliverable in Proof Registry on Base Sepolia.
+A Reactive Smart Contract on Reactive Lasna is subscribed to that proof
+event — and the moment it lands, it requests a callback that pays the
+agent back on Sepolia. No bot runs anywhere in this diagram.
+
+**[0:45–1:01 · Step 1 — postTask tx, Sepolia]**
+Step one is real, and already on-chain. This transaction posted the task:
+one hundredth of an Ether locked in escrow, the agent named, the deadline
+set. The escrow contract and the transaction hash are on screen.
+
+**[1:01–1:20 · Step 2 — submitProof tx, Base Sepolia]**
+Step two: the agent submits its proof on Base Sepolia — a different chain,
+a different party. The registry is single-shot, and takes the agent's
+identity from the transaction sender, so proofs cannot be spoofed or
+swapped. This is the last action any participant takes. Everything after
+this is the network.
+
+**[1:20–1:51 · Step 3 — reactive tx, Lasna · Step 4 — release callback, Sepolia]**
+Step three: the Reactive contract on Lasna received the proof event from
+the system contract — a call only the system contract itself can make —
+and requested the release callback. Step four: the Sepolia callback proxy
+delivered the payment call to the escrow. Two guards authenticate it: it
+must arrive through the chain's callback proxy, and the network-injected
+sender must be our Reactive contract. Then the escrow pays — exactly once.
+
+**[1:51–2:14 · Verified on-chain]**
+And here is the proof it worked. The Reactive contract shows exactly one
+reaction. Task number one is marked released, with the proof hash
+anchored. And the agent's Sepolia balance went from zero to exactly zero
+point zero one Ether. The agent never sent a single transaction on
+Sepolia. It was paid by a rule, not by an operator.
+
+**[2:14–2:34 · forge test output + closing card]**
+Finally, the test suite: twenty-four Foundry tests cover the whole loop,
+and every guard — and all twenty-four pass. AgentBounty: a bounty escrow
+for AI agents that pays itself. Built for the Reactive Omni Buildathon,
+track: Reactive Meets AI. Links are in the submission.
